@@ -1,0 +1,557 @@
+<!-- 
+    ★ 重要提示：請確保此檔案以 UTF-8 編碼儲存，以避免中文亂碼 ★
+-->
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>精誠所至．金「食」胃開！</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+    <!-- 引入 Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#8d6e63',
+                        'accent': '#ffb74d',
+                        'success': '#2d6a4f',
+                        'bg-cream': '#fdf5e6',
+                    },
+                    fontFamily: {
+                        sans: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #4b3832;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: #333;
+        }
+        .card-enter { animation: slideUp 0.5s ease-out forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+        
+        .nutrition-row { border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; padding: 4px 0; font-weight: 700; font-size: 0.9rem; }
+        
+        /* 隱藏捲軸但保持功能 */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 中文翻譯顯示控制 */
+        .chinese-hint { display: none; margin-top: 4px; font-size: 0.95rem; color: #8d6e63; font-weight: 900; border-top: 1px dashed #ddd; padding-top: 2px; }
+        /* 當父層按鈕有 selected class 時，顯示中文 */
+        button.selected .chinese-hint { display: block; animation: fadeIn 0.3s; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="w-full max-w-4xl relative">
+        
+        <!-- Step 0: 歡迎頁 -->
+        <div id="step0" class="card-enter bg-bg-cream rounded-3xl shadow-2xl overflow-hidden border-4 border-primary">
+            <div class="p-8 text-center flex flex-col items-center justify-center min-h-[60vh]">
+                <div class="text-6xl mb-4 animate-bounce">🍱</div>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-500 tracking-widest mb-2">青春期營養戰</h2>
+                <h1 class="text-4xl md:text-6xl font-black text-primary mb-6 tracking-wide leading-tight">精誠所至<br><span class="text-accent">金「食」胃開！</span></h1>
+                <p class="text-lg text-gray-600 mb-8 max-w-md mx-auto font-bold">你能在預算與熱量的限制下，搭配出最完美的營養餐點嗎？</p>
+                <button onclick="changePage(1)" class="bg-primary hover:bg-opacity-90 text-white text-xl font-bold py-4 px-12 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95 border-b-4 border-[#5d4037]">
+                    <i class="fas fa-play mr-2"></i> Start Adventure
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 1: 基本資料 -->
+        <div id="step1" class="hidden card-enter bg-white rounded-3xl shadow-2xl border-4 border-primary p-6 md:p-10">
+            <h2 class="text-2xl font-bold text-center mb-6 text-primary"><i class="fas fa-id-card mr-2"></i>請輸入冒險者資料</h2>
+            <div class="max-w-md mx-auto space-y-4">
+                <div><label class="block text-sm font-bold text-gray-700 mb-1">Class (班級)</label><input type="text" id="uClass" placeholder="例如：802" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-accent focus:outline-none"></div>
+                <div><label class="block text-sm font-bold text-gray-700 mb-1">Seat No. (座號)</label><input type="number" id="uNo" placeholder="例如：15" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-accent focus:outline-none"></div>
+                <div><label class="block text-sm font-bold text-gray-700 mb-1">Name (姓名)</label><input type="text" id="uName" placeholder="輸入你的名字" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-accent focus:outline-none"></div>
+                <button onclick="validateAndGoToStep2()" class="w-full bg-primary text-white font-bold py-3 rounded-xl mt-6 hover:bg-opacity-90 transition shadow-md">Next Step <i class="fas fa-arrow-right ml-1"></i></button>
+            </div>
+        </div>
+
+        <!-- Step 2: 健康顯 where 鏡 -->
+        <div id="step2" class="hidden card-enter bg-white rounded-3xl shadow-2xl border-4 border-primary p-4 md:p-8">
+            <h3 class="text-3xl font-black text-center mb-6 text-primary">健康顯 <span class="text-accent font-serif italic text-4xl">where</span> 鏡</h3>
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- 左側標籤 -->
+                <div class="flex-shrink-0 w-full md:w-72 bg-white border-4 border-black p-5 shadow-lg text-sm mx-auto md:mx-0 font-sans">
+                    <div class="text-xl font-black border-b-8 border-black mb-2 text-center tracking-widest">營養標示<br><span class="text-sm font-bold">(Nutrition Facts)</span></div>
+                    <div class="nutrition-row"><span>每一份量 (Serving Size)</span><span>100公克 (g)</span></div>
+                    <div class="nutrition-row border-b-4 border-black mb-2"><span>本包裝含 (Servings Per Container)</span><span>1份 (serving)</span></div>
+                    <div class="nutrition-row"><span>熱量 (Calories)</span><span>180 大卡 (kcal)</span></div>
+                    <div class="nutrition-row text-red-600"><span>蛋白質 (Protein)</span><span>12 公克 (g)</span></div>
+                    <div class="nutrition-row text-yellow-600"><span>脂肪 (Total Fat)</span><span>5 公克 (g)</span></div>
+                    <div class="nutrition-row pl-4 text-gray-500 font-normal"><span>飽和脂肪 (Saturated Fat)</span><span>1 公克 (g)</span></div>
+                    <div class="nutrition-row pl-4 text-gray-500 font-normal"><span>反式脂肪 (Trans Fat)</span><span>0 公克 (g)</span></div>
+                    <div class="nutrition-row text-blue-600"><span>碳水化合物 (Total Carb.)</span><span>22 公克 (g)</span></div>
+                    <div class="nutrition-row pl-4 text-pink-600"><span>糖 (Sugars)</span><span>15 公克 (g)</span></div>
+                    <div class="nutrition-row text-blue-600"><span>鈉 (Sodium)</span><span>850 毫克 (mg)</span></div>
+                </div>
+                <!-- 右側說明 -->
+                <div class="flex-grow grid grid-cols-1 gap-3 content-start">
+                    <div class="bg-orange-50 border-l-8 border-orange-400 p-3 rounded-r-xl shadow-sm">
+                        <div class="font-bold text-orange-800 text-lg">⚡ 熱量 (Calories)</div>
+                        <p class="text-sm text-gray-700 mt-1">身體的能量貨幣。國中生發育期雖然消耗快，但一餐建議控制在 <b>700-900 kcal</b>，攝取過多會轉化為脂肪堆積。</p>
+                    </div>
+                    <div class="bg-green-50 border-l-8 border-success p-3 rounded-r-xl shadow-sm">
+                        <div class="font-bold text-green-800 text-lg">💪 蛋白質 (Protein)</div>
+                        <p class="text-sm text-gray-700 mt-1">身體的建築師。負責修補肌肉組織、促進生長發育與增強免疫力。建議單餐攝取 <b>20-30g</b> 優質蛋白。</p>
+                    </div>
+                    <div class="bg-yellow-50 border-l-8 border-yellow-500 p-3 rounded-r-xl shadow-sm">
+                        <div class="font-bold text-yellow-800 text-lg">🥓 脂肪 (Fat)</div>
+                        <p class="text-sm text-gray-700 mt-1">內臟的緩衝墊與能量儲備。雖然需要，但要避開過多的飽和脂肪與反式脂肪，以免造成心血管負擔。</p>
+                    </div>
+                    <div class="bg-pink-50 border-l-8 border-pink-400 p-3 rounded-r-xl shadow-sm">
+                        <div class="font-bold text-pink-800 text-lg">🍭 糖 (Sugars)</div>
+                        <p class="text-sm text-gray-700 mt-1">甜蜜的陷阱。過多的添加糖會導致血糖快速波動、嗜睡，甚至抑制生長激素分泌。一餐建議不超過 <b>25g</b>。</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-8 border-blue-400 p-3 rounded-r-xl shadow-sm">
+                        <div class="font-bold text-blue-800 text-lg">🧂 鈉 (Sodium)</div>
+                        <p class="text-sm text-gray-700 mt-1">水分調節器。攝取過量會導致水腫、高血壓，增加腎臟負擔。一餐上限建議 <b>800-900mg</b>。</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="changePage(3)" class="w-full md:w-auto mx-auto block bg-primary text-white font-bold py-3 px-12 rounded-full mt-6 shadow-lg transform transition hover:scale-105">懂了！去抽任務</button>
+        </div>
+
+        <!-- Step 3: 任務與預算輪盤 -->
+        <div id="step3" class="hidden card-enter bg-bg-cream rounded-3xl shadow-2xl border-4 border-primary p-6 text-center min-h-[50vh] flex flex-col justify-center items-center">
+            <h2 class="text-2xl font-bold text-primary mb-4">🎲 命運任務輪盤</h2>
+            
+            <div class="flex flex-col md:flex-row gap-4 w-full mb-6">
+                <!-- 情境框 (獨立) -->
+                <div class="flex-1 bg-white border-4 border-dashed border-primary rounded-2xl p-6 min-h-[160px] flex flex-col items-center justify-center shadow-inner relative overflow-hidden">
+                    <div class="text-xs text-gray-400 font-bold uppercase mb-2 tracking-wider">Scenario (情境)</div>
+                    <div id="scenario-text" class="text-lg font-bold text-gray-700 leading-relaxed">準備抽取情境...</div>
+                </div>
+                <!-- 任務目標 + 預算框 (整合) -->
+                <div class="flex-1 bg-white border-4 border-dashed border-success rounded-2xl p-6 min-h-[160px] flex flex-col items-center justify-center shadow-inner">
+                    <div class="text-xs text-gray-400 font-bold uppercase mb-2 tracking-wider">Mission Target & Budget</div>
+                    <div id="target-text" class="text-md font-bold text-accent mb-3 min-h-[3rem] flex items-center justify-center"></div>
+                    <div class="w-full h-px bg-gray-200 mb-3"></div>
+                    <div class="flex items-center gap-2">
+                         <span class="text-gray-500 text-sm font-bold">Budget:</span>
+                         <span id="budget-text" class="text-3xl font-black text-success">$???</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="draw-btn" onclick="spinMission()" class="bg-accent text-white text-xl font-bold py-4 px-12 rounded-full shadow-lg hover:scale-105 transition border-b-4 border-orange-600">
+                <i class="fas fa-sync-alt mr-2"></i> 開始抽取
+            </button>
+            <button id="next-btn" onclick="startOrder()" class="hidden bg-success text-white text-xl font-bold py-4 px-12 rounded-full shadow-lg hover:scale-105 transition border-b-4 border-green-800 animate-bounce">
+                接受挑戰！ <i class="fas fa-utensils ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Order Page: 點餐頁 -->
+        <div id="order-page" class="hidden card-enter flex flex-col h-screen md:h-auto md:min-h-screen bg-gray-100 md:bg-transparent">
+            <!-- 任務置頂 (改良版) -->
+            <div class="sticky top-0 z-40 bg-gray-800 text-white p-3 shadow-md md:rounded-t-2xl md:mx-auto md:max-w-4xl border-l-8 border-accent">
+                <div class="flex flex-row items-center gap-3">
+                    <!-- 左側任務目標 -->
+                    <div class="flex-grow">
+                        <div class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Mission Target</div>
+                        <div id="m-text" class="text-sm font-bold leading-tight text-white"></div>
+                    </div>
+                    <!-- 右側預算區域 (置右) -->
+                    <div class="flex-shrink-0 bg-gray-700 px-4 py-2 rounded-lg border border-gray-500 text-right min-w-[150px] shadow-inner">
+                        <div id="top-budget-display" class="text-xs text-gray-400 font-bold">預算: $0</div>
+                        <div id="top-remaining-display" class="text-xl font-black text-accent tracking-tight">餘額: $0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 點餐區 -->
+            <div class="flex-grow overflow-y-auto bg-white md:max-w-4xl md:mx-auto md:w-full md:border-x-4 md:border-b-4 md:border-primary md:rounded-b-2xl p-4 pb-32">
+                <div class="flex justify-center mb-4 space-x-2">
+                    <div id="step-dot-0" class="w-3 h-3 rounded-full bg-gray-300"></div>
+                    <div id="step-dot-1" class="w-3 h-3 rounded-full bg-gray-300"></div>
+                    <div id="step-dot-2" class="w-3 h-3 rounded-full bg-gray-300"></div>
+                </div>
+                <div id="order-header" class="text-center mb-4">
+                    <h3 id="stage-title" class="text-2xl font-bold text-primary"></h3>
+                </div>
+                <div id="food-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- 底部計算機 -->
+            <div class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 shadow-xl p-4 md:static md:max-w-4xl md:mx-auto md:rounded-2xl md:mt-4 md:border-4 md:border-primary md:hidden-shim z-50">
+                <div id="calc-area" class="hidden mb-4 bg-yellow-50 p-2 rounded-xl border border-yellow-200">
+                    <div class="grid grid-cols-5 gap-1 text-center text-xs">
+                        <div class="bg-white p-1 rounded border">熱量<br><span class="font-bold text-primary l-cal">0</span></div>
+                        <div class="bg-white p-1 rounded border">蛋白<br><span class="font-bold text-green-600 l-pro">0</span></div>
+                        <div class="bg-white p-1 rounded border">糖<br><span class="font-bold text-pink-600 l-sug">0</span></div>
+                        <div class="bg-white p-1 rounded border">鈉<br><span class="font-bold text-blue-600 l-sod">0</span></div>
+                        <div class="bg-white p-1 rounded border">金額<br><span class="font-bold text-gray-800">$<span class="l-pri">0</span></span></div>
+                    </div>
+                </div>
+                <button onclick="handleOrderNext()" class="w-full bg-primary text-white text-lg font-bold py-3 rounded-xl shadow-lg active:scale-95 transition">
+                    Next Step <i class="fas fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 結算頁面 -->
+        <div id="step7" class="hidden card-enter bg-white rounded-3xl shadow-2xl border-4 border-primary p-6 max-w-2xl mx-auto">
+            <h2 id="res-title" class="text-3xl font-black text-center mb-4"></h2>
+            <div class="bg-gray-50 rounded-2xl p-4 mb-4" id="res-body"></div>
+            <div class="grid grid-cols-4 gap-2 mb-6 text-center">
+                <div class="bg-orange-100 p-2 rounded-lg"><div class="text-xs text-gray-500">Cal</div><div class="font-bold text-orange-800 l-cal">0</div></div>
+                <div class="bg-green-100 p-2 rounded-lg"><div class="text-xs text-gray-500">Pro</div><div class="font-bold text-green-800 l-pro">0</div></div>
+                <div class="bg-blue-100 p-2 rounded-lg"><div class="text-xs text-gray-500">Na</div><div class="font-bold text-blue-800 l-sod">0</div></div>
+                <div class="bg-gray-200 p-2 rounded-lg"><div class="text-xs text-gray-500">$</div><div class="font-bold text-gray-800 l-pri">0</div></div>
+            </div>
+            <div class="flex gap-4">
+                <button id="retry-btn" onclick="resetAndRetry()" class="flex-1 bg-gray-500 text-white font-bold py-3 rounded-xl shadow">Retry (重試)</button>
+                <button id="win-btn" onclick="changePage(8)" class="hidden flex-1 bg-success text-white font-bold py-3 rounded-xl shadow animate-pulse">Feedback (寫心得)</button>
+            </div>
+        </div>
+
+        <!-- 心得與上傳 -->
+        <div id="step8" class="hidden card-enter bg-white rounded-3xl shadow-2xl border-4 border-primary p-6">
+            <h2 class="text-2xl font-black text-center text-primary mb-2">🏆 Challenge Complete!</h2>
+            <p class="text-center text-gray-500 mb-4">成為營養大師的第一步，就是反思。</p>
+            <textarea id="uFeedback" rows="4" class="w-full p-4 border-2 border-gray-200 rounded-xl mb-4" placeholder="這次的預算挑戰中，你學到了什麼？"></textarea>
+            <button id="submit-btn" onclick="submitToGoogleSheets()" class="w-full bg-primary text-white font-bold py-3 rounded-xl shadow-lg hover:bg-opacity-90 transition">
+                Submit (送出紀錄) <i class="fas fa-paper-plane ml-1"></i>
+            </button>
+        </div>
+
+        <!-- 結束頁面 -->
+        <div id="step9" class="hidden card-enter text-center p-8 bg-white rounded-3xl shadow-2xl border-4 border-primary">
+            <div class="text-6xl text-success mb-4"><i class="fas fa-check-circle"></i></div>
+            <h2 class="text-3xl font-black text-gray-800 mb-4">感謝您的填寫！</h2>
+            <div class="bg-blue-50 p-4 rounded-xl text-left mb-6 border-l-4 border-blue-400">
+                <h4 class="font-bold text-blue-800 mb-2">💡 健康冷知識 (Health Trivia)</h4>
+                <!-- ID 設定為 trivia-content 供 JS 更新 -->
+                <p id="trivia-content" class="text-sm text-gray-700">正在讀取冷知識...</p>
+            </div>
+            <p class="text-gray-600 font-bold mb-8">Keep eating healthy and stay strong!<br>繼續保持健康飲食，你做得到的！</p>
+            <button onclick="location.reload()" class="bg-gray-800 text-white font-bold py-3 px-8 rounded-full shadow hover:bg-gray-700 transition">Play Again</button>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================
+        //  TODO: 在這裡貼上 Google Script 網址 
+        // =========================================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby6gp0EGC7IbY4Jpzj3KK51cXXVIspBYXz22t8Zu5swhkfEoKNVVcsZLM-iANQztK4K/exec"; 
+        // =========================================================
+
+        // 10 個隨機輪替的健康冷知識
+        const triviaList = [
+            "你知道嗎？大腦雖然只佔體重的 2%，卻消耗了身體 20% 的熱量！所以讀書的時候肚子特別容易餓是正常的，但要選對「優質燃料」（如全穀類、蛋白質）才能讓大腦運轉更久喔！",
+            "喝水也能變瘦？水是代謝脂肪的關鍵！如果你體內水分不足，腎臟功能會下降，肝臟就必須幫忙解毒，導致代謝脂肪的效率變差。建議每天喝「體重 x 30cc」的水喔！",
+            "生長激素在睡覺時分泌最旺盛！尤其是晚上 10 點到凌晨 2 點是黃金期。如果你熬夜打遊戲，不僅會長不高，還會因為荷爾蒙失調而更容易囤積脂肪。",
+            "鈣質不只讓你長高，還能穩定神經！如果你覺得最近唸書很煩躁、睡不好，可能是缺鈣了。牛奶、黑芝麻、板豆腐都是很好的鈣質來源。",
+            "維生素 C 是膠原蛋白的好朋友！想要皮膚好，不一定要買昂貴的保養品，多吃芭樂、奇異果、柑橘類水果，這不僅能美白，還能增強免疫力預防感冒。",
+            "膳食纖維是腸道的清道夫！膳食纖維雖然不能被人體消化吸收，但它能像掃把一樣刮除腸道廢物，還能養好菌。記得「天天五蔬果」，便秘就不會找上你！",
+            "不吃早餐其實會更胖！研究顯示，不吃早餐會讓身體以為進入「饑荒模式」，下一餐吸收率會大增，而且容易因為血糖過低而想吃高糖高油的垃圾食物。",
+            "糖是皮膚老化的元兇！過多的糖會和膠原蛋白產生「糖化反應」，讓皮膚失去彈性、變黃、長皺紋。想當帥哥美女，手搖飲記得點無糖或微糖喔！",
+            "眼睛過勞要吃葉黃素？其實深綠色蔬菜就有！像是菠菜、地瓜葉都含有豐富的葉黃素。如果長時間盯著螢幕，記得「3010法則」：用眼30分鐘，休息10分鐘。",
+            "運動後 30 分鐘是肌肉修復黃金期！這時候補充「碳水化合物 + 蛋白質」（例如：豆漿 + 香蕉），養分會優先被肌肉吸收，而不會變成脂肪囤積喔！"
+        ];
+
+        // 格式：[熱量(kcal), 鈉(mg), 蛋白質(g), 糖(g), 價格($), 中文名稱]
+        const foodData = {
+            main: { 
+                "Sous-vide Chicken Grain Rice":[520,380,32,2,120,"舒肥雞五穀餐"], "Grilled Salmon Rice":[580,420,28,3,145,"烤鮭魚彩蔬飯"], 
+                "Mackerel Set Meal":[620,550,26,2,130,"日式鯖魚定食"], "Braised Chicken Leg Bento":[550,650,30,4,100,"滷雞腿便當"], 
+                "Fried Chicken Leg Bento":[850,1300,35,5,110,"炸雞腿便當"], "Minced Pork Dry Noodles":[550,1100,12,4,50,"肉燥乾麵"], 
+                "Beef Noodles (Clear Broth)":[620,1500,32,2,160,"清燉牛肉麵"], "Quinoa Chicken Salad":[420,320,25,5,125,"藜麥雞肉沙拉"],
+                "Braised Pork Rice Bento":[780,1200,22,6,90,"滷肉飯便當"], "Big Mac Burger":[550,1000,25,8,120,"大麥克漢堡"], 
+                "Veggie Noodle Soup":[380,850,12,3,85,"什錦蔬菜湯麵"], "Boiled Pork Low-cal Meal":[400,350,28,1,115,"水煮肉片低卡餐"],
+                "Potstickers (10pcs)":[650,750,20,2,70,"鍋貼(10顆)"], "Spaghetti Bolognese":[650,900,20,8,150,"義大利肉醬麵"], 
+                "Curry Pork Cutlet Rice":[850,1200,25,12,130,"咖哩豬排飯"], "Bacon & Egg Toast":[480,850,16,6,55,"培根蛋土司"],
+                "Plain Noodles":[350,600,10,2,35,"陽春麵"], "Rice Ball (Onigiri)":[220,400,5,2,30,"御飯糰"], 
+                "Sweet Potato Congee":[280,300,4,5,40,"地瓜粥"], "Mapo Tofu Rice":[700,1400,18,6,85,"麻婆豆腐飯"]
+            },
+            drink: { 
+                "Black Tea (No Sugar)":[0,10,0,0,25,"無糖紅茶"], "Green Tea (No Sugar)":[0,10,0,0,25,"無糖綠茶"], 
+                "Soy Milk (Unsweetened)":[120,30,12,2,30,"無糖豆漿"], "Bubble Milk Tea":[350,80,3,15,50,"珍珠奶茶"], 
+                "Fresh Milk Tea":[180,60,6,10,55,"鮮奶茶"], "Orange Juice (100%)":[120,10,1,25,40,"柳橙純汁"], 
+                "Coke":[150,30,0,38,30,"可樂"], "Americano":[5,10,0,0,45,"美式咖啡"], 
+                "Latte":[120,50,6,8,65,"拿鐵"], "Low-fat Milk":[120,80,8,10,35,"低脂牛奶"],
+                "Small Soy Milk":[60,15,6,1,15,"小罐豆漿"], "Water":[0,0,0,0,0,"開水"], "No Drink":[0,0,0,0,0,"不喝"]
+            },
+            sugar: { "No Sugar":[0,0,0,0,0,"無糖"], "Low Sugar":[40,0,0,10,0,"微糖"], "Half Sugar":[80,0,0,20,0,"半糖"], "Full Sugar":[160,0,0,40,0,"全糖"] },
+            top: { "No Topping":[0,0,0,0,0,"無加料"], "Tapioca Pearls":[150,20,0,15,10,"珍珠"], "Pudding":[110,50,2,18,15,"布丁"], "Coconut Jelly":[100,30,0,20,10,"椰果"], "Konjac":[30,10,0,5,15,"寒天"] },
+            snack: { 
+                "Tea Egg":[75,200,7,0,15,"茶葉蛋"], "Fruit Box":[60,5,1,12,45,"水果盒"], "Greek Yogurt":[80,60,8,5,50,"無糖優格"], 
+                "Fried Chicken Wing":[220,350,14,0,35,"炸雞翅"], "Sweet Potato Balls":[300,100,1,12,40,"地瓜球"], 
+                "Pudding Cup":[180,50,3,30,20,"統一布丁"], "Edamame":[100,120,9,1,40,"毛豆一盤"], "Sausage w/ Rice":[550,1200,15,5,70,"大腸包小腸"], 
+                "French Fries":[280,300,3,1,45,"薯條"], "Chocolate Cake":[350,200,5,35,70,"巧克力蛋糕"],
+                "Baked Sweet Potato":[150,20,3,5,35,"烤地瓜"], "Plain Bun":[150,50,4,3,15,"白饅頭"], "Banana":[90,1,1,12,15,"香蕉"]
+            }
+        };
+
+        const missions = [
+            {id:1, scenario:"今天寫作業沒吃正餐，需要修復體力。", target:"蛋白質 >= 30g", f: s => s.pro >= 30},
+            {id:2, scenario:"只剩5分鐘要衝補習班，選擇即食組合。", target:"總品項 <= 2樣", f: s => (sel.main.length + sel.snack.length) <= 2},
+            {id:3, scenario:"要拍健康晚餐照給爸媽檢查。", target:"選擇 >= 3樣食品", f: s => (sel.main.length + (sel.drink!=="No Drink"?1:0) + sel.snack.length) >= 3},
+            {id:4, scenario:"隔壁同學吃雞排，你要選健康點心對抗。", target:"有點心，且點心熱量 < 200kcal", f: s => sel.snack.length > 0 && sel.snack.every(n => foodData.snack[n][0] < 200)},
+            {id:5, scenario:"嘴饞想吃點心，但要低添加糖。", target:"選2份點心，總糖分 < 20g", f: s => sel.snack.length === 2 && s.sug < 20},
+            {id:6, scenario:"上課好累想喝飲料加料犒賞自己。", target:"有飲料+加料，總糖分 < 25g", f: s => sel.drink !== "No Drink" && sel.top !== "No Topping" && s.sug < 25}
+        ];
+        
+        const budgets = [100, 150, 200, 250];
+
+        let tries = 0; let orderStage = 0; let curM = null; let curBudget = 0;
+        let sel = { main:[], drink:"No Drink", sugar:"No Sugar", top:"No Topping", snack:[] };
+
+        function changePage(n) {
+            ['step0', 'step1', 'step2', 'step3', 'order-page', 'step7', 'step8', 'step9'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById(typeof n === 'string' ? n : 'step'+n).classList.remove('hidden');
+            window.scrollTo(0,0);
+
+            // 如果進入 Step 9，隨機顯示一條冷知識
+            if (n === 9 || n === 'step9') {
+                const randomTrivia = triviaList[Math.floor(Math.random() * triviaList.length)];
+                document.getElementById('trivia-content').innerText = randomTrivia;
+            }
+        }
+
+        function validateAndGoToStep2() {
+            if(!document.getElementById('uClass').value || !document.getElementById('uName').value) return alert("請填寫完整資料！");
+            changePage(2);
+        }
+
+        function spinMission() {
+            const scenarioText = document.getElementById('scenario-text');
+            const targetText = document.getElementById('target-text');
+            const budgetText = document.getElementById('budget-text');
+            document.getElementById('draw-btn').style.display = 'none';
+            
+            let count = 0;
+            let timer = setInterval(() => {
+                let randomMission = missions[Math.floor(Math.random()*missions.length)];
+                scenarioText.innerText = randomMission.scenario; 
+                budgetText.innerText = "$" + budgets[Math.floor(Math.random()*budgets.length)];
+                if(count++ > 15) {
+                    clearInterval(timer);
+                    curM = missions[Math.floor(Math.random()*missions.length)];
+                    curBudget = budgets[Math.floor(Math.random()*budgets.length)];
+                    
+                    scenarioText.innerHTML = curM.scenario;
+                    targetText.innerHTML = `<span class="bg-primary text-white px-2 py-1 rounded text-sm mr-2">Target</span>${curM.target}`;
+                    budgetText.innerText = "$" + curBudget;
+                    
+                    document.getElementById('m-text').innerHTML = curM.target;
+                    document.getElementById('next-btn').style.display = 'inline-flex';
+                    document.getElementById('next-btn').classList.remove('hidden');
+                }
+            }, 100);
+        }
+
+        function startOrder() {
+            orderStage = 0; renderUI(); changePage('order-page'); updateStats();
+        }
+
+        function renderUI() {
+            const grid = document.getElementById('food-grid');
+            const title = document.getElementById('stage-title');
+            grid.innerHTML = '';
+            
+            [0,1,2].forEach(i => document.getElementById(`step-dot-${i}`).className = `w-3 h-3 rounded-full ${i===orderStage ? 'bg-primary scale-125' : (i<orderStage?'bg-success':'bg-gray-300')}`);
+
+            if(orderStage === 0) {
+                title.innerText = "Step 1: Main Dish (主餐)";
+                fillGrid(grid, 'main', foodData.main);
+            } else if(orderStage === 1) {
+                title.innerText = "Step 2: Drink (飲料)";
+                createSection(grid, '<i class="fas fa-mug-hot"></i> Base', 'drink', foodData.drink);
+                createSection(grid, '<i class="fas fa-cubes"></i> Sugar', 'sugar', foodData.sugar);
+                createSection(grid, '<i class="fas fa-cookie"></i> Topping', 'top', foodData.top);
+            } else {
+                title.innerText = "Step 3: Snack (點心)";
+                fillGrid(grid, 'snack', foodData.snack);
+            }
+
+            if(tries >= 2) document.getElementById('calc-area').classList.remove('hidden');
+        }
+
+        function createSection(parent, title, type, data) {
+            const header = document.createElement('div');
+            header.className = "col-span-full font-bold text-gray-700 border-b mt-4 mb-2";
+            header.innerHTML = title;
+            parent.appendChild(header);
+            const subGrid = document.createElement('div');
+            subGrid.className = "col-span-full grid grid-cols-2 md:grid-cols-4 gap-2";
+            fillGrid(subGrid, type, data);
+            parent.appendChild(subGrid);
+        }
+
+        function fillGrid(container, type, data) {
+            Object.keys(data).forEach(k => {
+                const item = data[k];
+                const btn = document.createElement('button');
+                const isSel = (Array.isArray(sel[type]) && sel[type].includes(k)) || sel[type] === k;
+                
+                btn.className = `p-3 rounded-xl border-2 text-left flex flex-col justify-between min-h-[100px] transition group ${isSel ? 'border-accent bg-yellow-50 ring-2 ring-accent shadow-md selected' : 'border-gray-100 bg-white hover:border-accent'}`;
+                
+                btn.innerHTML = `
+                    <div>
+                        <div class="font-bold text-gray-800 leading-tight">${k}</div>
+                        <div class="chinese-hint">${item[5]}</div>
+                    </div>
+                    <div class="flex justify-between w-full mt-1 text-xs text-gray-400">
+                        <span>${item[0]}kcal</span>
+                        ${item[4] ? `<span class="text-accent font-bold text-sm">$${item[4]}</span>` : ''}
+                    </div>
+                `;
+                btn.onclick = () => {
+                    toggleSelection(type, k);
+                    if(type === 'drink' || type === 'sugar' || type === 'top') {
+                        renderUI(); 
+                    } else { 
+                        Array.from(container.children).forEach(b => {
+                            const bKey = b.querySelector('.font-bold').innerText;
+                            const bSel = (Array.isArray(sel[type]) && sel[type].includes(bKey)) || sel[type] === bKey;
+                            b.className = `p-3 rounded-xl border-2 text-left flex flex-col justify-between min-h-[100px] transition group ${bSel ? 'border-accent bg-yellow-50 ring-2 ring-accent shadow-md selected' : 'border-gray-100 bg-white hover:border-accent'}`;
+                        });
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function toggleSelection(type, key) {
+            if(['drink', 'sugar', 'top'].includes(type)) sel[type] = key;
+            else {
+                if(sel[type].includes(key)) sel[type] = sel[type].filter(i => i !== key);
+                else {
+                    if(sel[type].length < 2) sel[type].push(key);
+                    else { 
+                         const game = document.getElementById('game-container');
+                         game.classList.add('shake'); setTimeout(()=>game.classList.remove('shake'), 500);
+                    }
+                }
+            }
+            updateStats();
+        }
+
+        function updateStats() {
+            let s = {cal:0, sod:0, pro:0, sug:0, pri:0};
+            sel.main.forEach(n => addData(s, foodData.main[n]));
+            if(sel.drink !== "No Drink") {
+                [foodData.drink[sel.drink], foodData.sugar[sel.sugar], foodData.top[sel.top]].forEach(d => addData(s, d));
+            }
+            sel.snack.forEach(n => addData(s, foodData.snack[n]));
+
+            document.querySelectorAll('.l-cal').forEach(e => e.innerText = Math.round(s.cal));
+            document.querySelectorAll('.l-pro').forEach(e => e.innerText = Math.round(s.pro));
+            document.querySelectorAll('.l-sod').forEach(e => e.innerText = Math.round(s.sod));
+            document.querySelectorAll('.l-sug').forEach(e => e.innerText = Math.round(s.sug));
+            document.querySelectorAll('.l-pri').forEach(e => e.innerText = s.pri);
+
+            const remaining = curBudget - s.pri;
+            document.getElementById('top-budget-display').innerText = `預算: $${curBudget}`;
+            const remainingEl = document.getElementById('top-remaining-display');
+            remainingEl.innerText = `餘額: $${remaining}`;
+            
+            if (remaining < 0) {
+                remainingEl.className = "text-xl font-black text-red-400 tracking-tight";
+            } else {
+                remainingEl.className = "text-xl font-black text-accent tracking-tight";
+            }
+
+            return s;
+        }
+
+        function addData(s, d) { if(d){ s.cal+=d[0]; s.sod+=d[1]; s.pro+=d[2]; s.sug+=d[3]; if(d[4]) s.pri+=d[4]; } }
+
+        function handleOrderNext() {
+            if(orderStage === 0 && !sel.main.length) return alert("一定至少要選一樣餐點唷！");
+            if(orderStage < 2) { orderStage++; renderUI(); } else checkResult();
+        }
+
+        function checkResult() {
+            tries++; let s = updateStats();
+            let msg = "";
+            
+            if(s.cal > 1000) msg += "<div>❌ 熱量過高 (>1000kcal)</div>";
+            if(s.sod > 1000) msg += "<div>❌ 鈉含量超標 (>1000mg)</div>";
+            if(s.pri > curBudget) msg += `<div>❌ 超出預算 (花了$${s.pri}, 上限$${curBudget})</div>`;
+            if(!curM.f(s)) msg += "<div>❌ 未達成情境任務條件</div>";
+
+            const ok = (msg === "");
+            document.getElementById('res-title').innerHTML = ok ? `<span class="text-success">✅ Mission Success!</span>` : `<span class="text-gray-600">💪 Try Again</span>`;
+            document.getElementById('res-body').innerHTML = ok ? 
+                `<div class="text-center text-gray-600">完美達成任務與預算控管！</div>` : 
+                `<div class="text-red-600 font-bold">${msg}</div><div class="text-sm mt-2 text-gray-500">提示：失敗兩次後將啟用計算機小幫手</div>`;
+            
+            document.getElementById('win-btn').style.display = ok ? 'inline-block' : 'none';
+            document.getElementById('retry-btn').style.display = ok ? 'none' : 'inline-block';
+            changePage(7);
+        }
+
+        function resetAndRetry() {
+            sel = { main:[], drink:"No Drink", sugar:"No Sugar", top:"No Topping", snack:[] };
+            startOrder();
+        }
+
+        function submitToGoogleSheets() {
+            if(!GOOGLE_SCRIPT_URL) {
+                alert("未設定 Google Script URL，無法上傳。但恭喜你完成挑戰！");
+                changePage(9);
+                return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true; btn.innerText = "Uploading...";
+
+            const selectedItems = [
+                ...sel.main, 
+                sel.drink !== "No Drink" ? `${sel.drink}(${sel.sugar},${sel.top})` : "",
+                ...sel.snack
+            ].filter(Boolean).join(", ");
+
+            const data = {
+                uClass: document.getElementById('uClass').value,
+                uNo: document.getElementById('uNo').value,
+                uName: document.getElementById('uName').value,
+                scenarioId: curM.id, 
+                scenarioTitle: curM.scenario, 
+                budget: curBudget,
+                items: selectedItems,
+                tries: tries,
+                feedback: document.getElementById('uFeedback').value
+            };
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => {
+                changePage(9);
+            }).catch(err => {
+                alert("上傳失敗，請檢查網路。");
+                btn.disabled = false; btn.innerText = "Submit (送出紀錄)";
+            });
+        }
+    </script>
+</body>
+</html>
